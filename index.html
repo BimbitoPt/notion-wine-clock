@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>Wine Red Split-Flap Clock</title>
+<style>
+  :root {
+    --tile-top: #5b2b32;
+    --tile-bottom: #482127;
+    --digit: #35171d;
+    --divider: rgba(31, 10, 14, .42);
+    --shadow: rgba(35, 12, 16, .24);
+    --label: #4a3033;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    width: 100%; height: 100%; margin: 0;
+    background: transparent;
+    font-family: Arial, Helvetica, sans-serif;
+  }
+  body { display: grid; place-items: center; padding: 10px; }
+  .clock {
+    display: flex; align-items: center; justify-content: center;
+    gap: clamp(4px, 1.4vw, 9px); width: max-content; max-width: 100%;
+  }
+  .tile {
+    position: relative; width: clamp(48px, 22vw, 86px); aspect-ratio: 1;
+    border-radius: 7px; overflow: hidden;
+    background: linear-gradient(180deg, var(--tile-top) 0 50%, var(--tile-bottom) 50% 100%);
+    box-shadow: 0 5px 10px var(--shadow), inset 0 1px 1px rgba(255,255,255,.10), inset 0 -1px 1px rgba(0,0,0,.2);
+  }
+  .tile::before {
+    content: ""; position: absolute; z-index: 2; left: 0; right: 0; top: 50%;
+    height: 1px; background: var(--divider); box-shadow: 0 1px 0 rgba(255,255,255,.07);
+  }
+  .digit {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    color: var(--digit); font-size: clamp(42px, 19vw, 74px); line-height: 1;
+    font-weight: 800; letter-spacing: -.075em; font-variant-numeric: tabular-nums;
+    text-shadow: 0 1px 0 rgba(255,255,255,.035); transform: translateX(-.035em);
+  }
+  .colon {
+    display: flex; flex-direction: column; gap: .22em; margin: 0 -1px;
+  }
+  .colon span {
+    display: block; width: clamp(6px, 2.8vw, 10px); aspect-ratio: 1;
+    background: #382025; border-radius: 1px;
+  }
+  .zone {
+    align-self: flex-end; margin: 0 0 5px 2px; color: var(--label);
+    font-size: clamp(12px, 5vw, 19px); line-height: 1; font-weight: 800;
+    letter-spacing: -.035em; white-space: nowrap;
+  }
+  @media (max-width: 220px) {
+    .tile { width: 43px; } .digit { font-size: 39px; } .zone { font-size: 11px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .digit { transition: opacity .12s ease; }
+    .digit.changing { opacity: .72; }
+  }
+</style>
+</head>
+<body>
+  <main class="clock" aria-label="Live split-flap digital clock">
+    <div class="tile"><span class="digit" id="hour-tens">0</span></div>
+    <div class="tile"><span class="digit" id="hour-ones">0</span></div>
+    <div class="colon" aria-hidden="true"><span></span><span></span></div>
+    <div class="tile"><span class="digit" id="minute-tens">0</span></div>
+    <div class="tile"><span class="digit" id="minute-ones">0</span></div>
+    <span class="zone" id="zone">WET</span>
+  </main>
+<script>
+  const digitIds = ['hour-tens', 'hour-ones', 'minute-tens', 'minute-ones'];
+  const formatter = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/Lisbon', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+  });
+  function updateClock() {
+    const parts = formatter.formatToParts(new Date());
+    const hour = parts.find(part => part.type === 'hour').value;
+    const minute = parts.find(part => part.type === 'minute').value;
+    (hour + minute).split('').forEach((value, index) => {
+      const element = document.getElementById(digitIds[index]);
+      if (element.textContent !== value) {
+        element.classList.add('changing');
+        element.textContent = value;
+        requestAnimationFrame(() => element.classList.remove('changing'));
+      }
+    });
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+</script>
+</body>
+</html>
